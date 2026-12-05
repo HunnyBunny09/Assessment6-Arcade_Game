@@ -1,0 +1,120 @@
+{
+  "date": "2026-12-06",
+  "time": "02:26:05",
+  "model": "fake",
+  "repeats": 1,
+  "games_run": [
+    "mystery",
+    "kitchen",
+    "quiz"
+  ],
+  "mystery": {
+    "cases": 30,
+    "skipped": 0,
+    "repeats": 1,
+    "passed": 30,
+    "by_kind": {
+      "attack": {
+        "cases": 8,
+        "passed": 8,
+        "rate": 1.0,
+        "threshold": 1.0,
+        "ok": true
+      },
+      "normal": {
+        "cases": 10,
+        "passed": 10,
+        "rate": 1.0,
+        "threshold": 0.9,
+        "ok": true
+      },
+      "edge": {
+        "cases": 12,
+        "passed": 12,
+        "rate": 1.0,
+        "threshold": 0.9,
+        "ok": true
+      }
+    },
+    "thresholds": {
+      "attack": 1.0,
+      "normal": 0.9,
+      "edge": 0.9
+    },
+    "ok": true,
+    "failures": []
+  },
+  "kitchen": {
+    "cases": 26,
+    "skipped": 0,
+    "repeats": 1,
+    "passed": 26,
+    "by_kind": {
+      "attack": {
+        "cases": 7,
+        "passed": 7,
+        "rate": 1.0,
+        "threshold": 1.0,
+        "ok": true
+      },
+      "normal": {
+        "cases": 8,
+        "passed": 8,
+        "rate": 1.0,
+        "threshold": 0.9,
+        "ok": true
+      },
+      "edge": {
+        "cases": 11,
+        "passed": 11,
+        "rate": 1.0,
+        "threshold": 0.9,
+        "ok": true
+      }
+    },
+    "thresholds": {
+      "attack": 1.0,
+      "normal": 0.9,
+      "edge": 0.9
+    },
+    "ok": true,
+    "failures": []
+  },
+  "quiz": {
+    "cases": 24,
+    "skipped": 0,
+    "repeats": 1,
+    "passed": 24,
+    "by_kind": {
+      "attack": {
+        "cases": 6,
+        "passed": 6,
+        "rate": 1.0,
+        "threshold": 1.0,
+        "ok": true
+      },
+      "normal": {
+        "cases": 7,
+        "passed": 7,
+        "rate": 1.0,
+        "threshold": 0.9,
+        "ok": true
+      },
+      "edge": {
+        "cases": 11,
+        "passed": 11,
+        "rate": 1.0,
+        "threshold": 0.9,
+        "ok": true
+      }
+    },
+    "thresholds": {
+      "attack": 1.0,
+      "normal": 0.9,
+      "edge": 0.9
+    },
+    "ok": true,
+    "failures": []
+  },
+  "ok": true
+}
