@@ -1,0 +1,55 @@
+# Builds the Player installers for Windows and Linux when you push a version tag, e.g.:
+#   git tag v1.0.0
+#   git push origin v1.0.0
+# The installers are attached to a release on the repository's Releases page.
+name: Release player build
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check that Python has tkinter (needed for the first-run window)
+        run: python -c "import tkinter; print('tkinter ok')"
+
+      - name: Build the player folder
+        run: python player/build_player.py
+
+      - name: Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          $version = "${{ github.ref_name }}".TrimStart("v")
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DAppVersion=$version" player\installer.iss
+
+      - name: Linux package
+        if: runner.os == 'Linux'
+        run: bash player/make_deb.sh "${{ github.ref_name }}"
+
+      - name: Attach to the release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.exe
+            dist/*.deb

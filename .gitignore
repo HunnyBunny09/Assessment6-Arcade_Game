@@ -19,3 +19,7 @@ web/.render/
 *.sqlite
 *.sqlite-journal
 *.db
+
+# Player build output
+build/
+dist/
