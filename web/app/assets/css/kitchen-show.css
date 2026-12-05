@@ -1,0 +1,25 @@
+/* Fridge Wars "cooking show" skin. Applies only while the kitchen page sets body.show-kitchen.
+   It swaps the arcade tokens: no pixel font, no grid or scanlines, softer cards, warm orange and lime. */
+body.show-kitchen {
+  --bg: #141414; --bg-2: #1a1a1a; --surface: #202020; --surface-2: #2a2a2a; --line: #333333;
+  --text: #f5f1ea; --muted: #a5a5a5; --accent: #ff783d; --accent-2: #b7e65a; --accent-3: #ffb27a; --accent-ink: #1a0f08;
+  --ok: #b7e65a; --danger: #ff6b5a; --warn: #ffc15a;
+  --pixel: var(--font); --radius: 16px; --radius-sm: 12px; --shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+  --display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  background: radial-gradient(900px 500px at 70% -10%, rgba(255, 120, 61, 0.16), transparent), #141414;
+  background-attachment: fixed;
+}
+body.show-kitchen .topbar { border-bottom: 1px solid #2c2c2c; box-shadow: none; background: rgba(20, 20, 20, 0.92); backdrop-filter: blur(8px); }
+body.show-kitchen .logo { font-family: var(--font); font-weight: 800; letter-spacing: 0.08em; font-size: 0.85rem; text-shadow: none; }
+body.show-kitchen .logo .coin { clip-path: none; border-radius: 50%; }
+body.show-kitchen .p1 { font-family: var(--font); }
+body.show-kitchen .pixel { font-family: var(--font); letter-spacing: 0.06em; }
+body.show-kitchen .btn { box-shadow: none; border-radius: 999px; transition: transform 0.15s, filter 0.15s, box-shadow 0.15s; }
+body.show-kitchen .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(255, 120, 61, 0.35); }
+body.show-kitchen .btn:active:not(:disabled) { transform: translateY(0); box-shadow: none; }
+body.show-kitchen .btn.ghost { background: #262626; box-shadow: inset 0 0 0 1px #3a3a3a; }
+body.show-kitchen .btn.alt { background: var(--accent-2); }
+body.show-kitchen .field input { background: #181818; border: 1px solid #3a3a3a; border-radius: 12px; }
+body.show-kitchen .field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255, 120, 61, 0.25); }
+body.show-kitchen .banner { border-radius: 12px; border-width: 1px; }
+body.show-kitchen table { border: 1px solid #333 !important; border-radius: 12px; }

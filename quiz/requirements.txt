@@ -1,0 +1,7 @@
+google-adk
+litellm
+fastapi
+uvicorn
+python-dotenv
+pytest
+httpx

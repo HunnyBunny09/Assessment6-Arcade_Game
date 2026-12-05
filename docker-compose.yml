@@ -1,0 +1,103 @@
+# Starts the whole arcade with one command:   docker compose up --build
+# Then open http://localhost:3100
+#
+# Safe by default: it uses the free practice model (LLM_PROVIDER=fake), so no key is needed.
+# To use a real model, put LLM_PROVIDER, LLM_MODEL, LLM_API_KEY (and LLM_BASE_URL) in a local .env file
+# next to this file. That file is never committed.
+#
+# How the pieces connect:
+#   - "api" runs the gateway and the three games. Inside it, every service listens on 127.0.0.1 only.
+#   - "web" (Nuxt) shares the api container's network (network_mode: service:api), so it reaches the gateway on
+#     127.0.0.1:8300 exactly as on a developer machine, and the gateway keeps seeing the real player address.
+#     Port 3100 is therefore published on "api".
+#   - db, redis and mailpit are only reachable from inside the compose network.
+#   - JWT_SECRET and INTERNAL_SECRET are created fresh at start-up unless you set them in .env.
+#   - No privileged containers, no host networking, no Docker socket, no mounts outside this repository.
+
+name: playhaven-arcade
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: arcade
+      POSTGRES_DB: arcade
+      # Local-only database that is not published to the host. Override it in .env for anything else.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-arcade_local_only}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U arcade -d arcade"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      # Test mailbox for "Forgot password" mails, on this computer only.
+      - "127.0.0.1:8025:8025"
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    environment:
+      LLM_PROVIDER: ${LLM_PROVIDER:-fake}
+      LLM_MODEL: ${LLM_MODEL:-fake}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_REASONING_EFFORT: ${LLM_REASONING_EFFORT:-}
+      PRICE_INPUT_PER_M: ${PRICE_INPUT_PER_M:-0}
+      PRICE_OUTPUT_PER_M: ${PRICE_OUTPUT_PER_M:-0}
+      DATABASE_URL: postgresql+psycopg://arcade:${POSTGRES_PASSWORD:-arcade_local_only}@db:5432/arcade
+      REDIS_URL: redis://redis:6379/0
+      MAIL_HOST: mailpit
+      MAIL_PORT: "1025"
+      MAIL_FROM: arcade@playhaven.local
+      JWT_SECRET: ${JWT_SECRET:-}
+      INTERNAL_SECRET: ${INTERNAL_SECRET:-}
+      MYSTERY_SAVES: /data/mystery.sqlite
+      LOG_TO_FILE: "0"
+    volumes:
+      - gamedata:/data
+    ports:
+      - "3100:3100"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8300/health/games', timeout=4)"]
+      interval: 10s
+      timeout: 6s
+      retries: 18
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    network_mode: "service:api"
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      NUXT_GATEWAY_URL: http://127.0.0.1:8300
+      NUXT_PUBLIC_PASSWORD_RESET: "on"
+      HOST: 0.0.0.0
+      PORT: "3100"
+
+volumes:
+  pgdata:
+  gamedata:

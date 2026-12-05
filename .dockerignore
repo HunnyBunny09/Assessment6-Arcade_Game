@@ -1,0 +1,14 @@
+.env
+.git
+**/.venv
+**/__pycache__
+**/*.pyc
+**/node_modules
+web/.nuxt
+web/.output
+web/.render
+logs
+reports
+evals/results
+**/saves
+.pytest_cache

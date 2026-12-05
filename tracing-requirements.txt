@@ -1,0 +1,5 @@
+# Optional: restricted traces in Arize Phoenix (Stage 11). Install into each game's venv:
+#   mystery: arize-phoenix-otel openinference-instrumentation-langchain
+#   kitchen: arize-phoenix-otel openinference-instrumentation-crewai openinference-instrumentation-litellm
+#   quiz:    arize-phoenix-otel openinference-instrumentation-google-adk
+arize-phoenix-otel

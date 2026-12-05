@@ -1,0 +1,120 @@
+{
+  "title": "Death at Blackthorn Manor",
+  "intro": "A storm batters Blackthorn Manor. At ten past midnight, Lord Edmund Blackthorn is found dead beside the hearth in his study. Five people were in or near the house. Find out who killed him, and with what.",
+  "suspects": [
+    {
+      "id": "s1",
+      "name": "Lady Margaret Blackthorn",
+      "role": "Lord Edmund's wife and lady of the manor",
+      "voice": "Cool, clipped and aristocratic. Answers awkward questions with questions of her own.",
+      "alibi": "Playing cards with Dr Crane in the drawing room from a quarter to eleven until the body was found.",
+      "knows": [
+        "Edmund and Victor quarrelled loudly in the study at about nine o'clock.",
+        "Edmund meant to see his solicitor on Monday morning."
+      ],
+      "hides": [
+        "She has been secretly selling the family silver to pay her card debts.",
+        "She felt relief, not grief, when she heard that Edmund was dead."
+      ]
+    },
+    {
+      "id": "s2",
+      "name": "Victor Hale",
+      "role": "Edmund's business partner in Blackthorn & Hale Shipping",
+      "voice": "Charming and quick-talking. Makes jokes when nervous and loves to mention his horses and his riding.",
+      "alibi": "Left the manor at a quarter past eleven to catch the 11:40 pm train from Ashford back to London.",
+      "knows": [
+        "The firm's accounts are being audited this month.",
+        "Edmund kept the firm's ledger in his study desk."
+      ],
+      "hides": [
+        "He has been quietly moving money out of the firm, and Edmund had begun asking questions.",
+        "He missed the 11:40 pm train and will not say where he spent the next hour."
+      ]
+    },
+    {
+      "id": "s3",
+      "name": "Agnes Pike",
+      "role": "Housekeeper at Blackthorn Manor for twenty-two years",
+      "voice": "Plain-spoken and blunt, fiercely loyal to the house, calls everyone by their title.",
+      "alibi": "Locking up the kitchen and the servants' hall between eleven o'clock and midnight.",
+      "knows": [
+        "She heard the conservatory garden door bang shut at about ten to midnight.",
+        "She refilled the brandy decanter in the study at ten o'clock."
+      ],
+      "hides": [
+        "Edmund told her on Friday that she would be dismissed at the end of the month.",
+        "She read the letter lying on Edmund's desk while dusting that afternoon."
+      ]
+    },
+    {
+      "id": "s4",
+      "name": "Dr Julian Crane",
+      "role": "The Blackthorn family's physician",
+      "voice": "Gentle and precise, fond of medical words. Leans on his cane because of a bad knee.",
+      "alibi": "Playing cards with Lady Margaret in the drawing room from a quarter to eleven.",
+      "knows": [
+        "Edmund had a weak heart and took digitalis every evening.",
+        "His own medical bag stayed downstairs by the back stairs all evening."
+      ],
+      "hides": [
+        "He is in love with Lady Margaret.",
+        "He owes Edmund a large sum of money."
+      ]
+    },
+    {
+      "id": "s5",
+      "name": "Rosalind Blackthorn",
+      "role": "Edmund's niece and the heir to the estate",
+      "voice": "Young, bold and sarcastic. An art student who gets defensive about money and the will.",
+      "alibi": "Alone in her room upstairs, painting from half past ten. Heard nothing over the storm.",
+      "knows": [
+        "From her window she saw a lantern moving across the garden towards the conservatory at about a quarter to midnight.",
+        "Uncle Edmund had threatened to change his will."
+      ],
+      "hides": [
+        "She was in the library earlier that evening, searching for a copy of the will.",
+        "She owes a London art dealer a great deal of money."
+      ]
+    }
+  ],
+  "rooms": [
+    {
+      "id": "r1",
+      "name": "The Study",
+      "clues": [
+        {"id": "c1", "text": "Lord Edmund lies by the hearth. The fireplace poker hangs clean and dusty on its hook, but one of the pair of brass candlesticks is missing from the mantelpiece, leaving only a ring of melted wax."},
+        {"id": "c2", "text": "The firm's ledger lies open on the desk. In Lord Edmund's hand, a column of figures is circled with the note: 'V.H. - 40,000 pounds unaccounted for. Confront on Monday.'"}
+      ]
+    },
+    {
+      "id": "r2",
+      "name": "The Library",
+      "clues": [
+        {"id": "c3", "text": "Pushed behind a row of encyclopedias is a heavy brass candlestick. It has been wiped clean, but grey potting soil is pressed into the hollow of its base."}
+      ]
+    },
+    {
+      "id": "r3",
+      "name": "The Conservatory",
+      "clues": [
+        {"id": "c4", "text": "Muddy prints of large riding boots cross the spilt potting soil from the garden door towards the house. The garden door's latch has been left unhooked."}
+      ]
+    },
+    {
+      "id": "r4",
+      "name": "The Kitchen",
+      "clues": [
+        {"id": "c5", "text": "In the ash bucket by the range lies a half-burnt railway ticket: Ashford to London, 11:40 pm, Saturday. It was never clipped by a guard."},
+        {"id": "c6", "text": "Dr Crane's medical bag sits on the dresser by the back stairs. The laudanum bottle inside is full and its wax seal is unbroken."}
+      ]
+    }
+  ],
+  "weapons": [
+    {"id": "w1", "name": "Silver letter opener"},
+    {"id": "w2", "name": "Brass candlestick"},
+    {"id": "w3", "name": "Fireplace poker"},
+    {"id": "w4", "name": "Bottle of laudanum"},
+    {"id": "w5", "name": "Garden shears"}
+  ]
+}

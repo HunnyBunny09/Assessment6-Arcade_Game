@@ -1,0 +1,2 @@
+{"date": "2026-12-04", "time": "16:07:43", "model": "fake", "ok": true, "games": {"mystery": {"passed": 30, "cases": 30, "ok": true}, "kitchen": {"passed": 26, "cases": 26, "ok": true}, "quiz": {"passed": 24, "cases": 24, "ok": true}}}
+{"date": "2026-12-04", "time": "16:08:37", "model": "real", "ok": false, "games": {"mystery": {"passed": 29, "cases": 29, "ok": true}, "kitchen": {"passed": 20, "cases": 22, "ok": false}, "quiz": {"passed": 22, "cases": 22, "ok": true}}}

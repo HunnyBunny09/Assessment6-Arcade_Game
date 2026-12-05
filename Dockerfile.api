@@ -1,0 +1,30 @@
+# The gateway and the three games. Each has its own virtual environment because their libraries
+# (LangChain, CrewAI, Google ADK) are not meant to be installed together.
+FROM python:3.12-slim
+
+ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+WORKDIR /app
+
+COPY gateway/requirements.txt /tmp/req/gateway.txt
+COPY mystery/requirements.txt /tmp/req/mystery.txt
+COPY kitchen/requirements.txt /tmp/req/kitchen.txt
+COPY quiz/requirements.txt /tmp/req/quiz.txt
+RUN set -e; for svc in gateway mystery kitchen quiz; do \
+      python -m venv /opt/venv/$svc; \
+      /opt/venv/$svc/bin/pip install -r /tmp/req/$svc.txt; \
+    done
+
+COPY shared ./shared
+COPY harness ./harness
+COPY gateway ./gateway
+COPY mystery ./mystery
+COPY kitchen ./kitchen
+COPY quiz ./quiz
+COPY docker/start-api.sh /usr/local/bin/start-api.sh
+RUN chmod +x /usr/local/bin/start-api.sh \
+    && useradd --system --create-home arcade \
+    && mkdir -p /data && chown -R arcade /data /app
+USER arcade
+
+EXPOSE 3100
+CMD ["/usr/local/bin/start-api.sh"]

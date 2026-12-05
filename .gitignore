@@ -1,0 +1,21 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+BACKEND_LOGIC_HANDOUT.pdf
+STUDENT_BRIEF.md
+claude_ai_arcade_prompt_guide.md
+fix_db.cmd
+saves/
+reports/calls.jsonl
+logs/
+
+# Added for submission
+node_modules/
+web/.nuxt/
+web/.output/
+web/.render/
+*.sqlite
+*.sqlite-journal
+*.db
