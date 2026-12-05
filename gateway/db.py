@@ -1,11 +1,21 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import DateTime, ForeignKey, Index, String, create_engine, func
+from sqlalchemy import DateTime, ForeignKey, Index, String, create_engine, event, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
 from arcade import setting
 
-engine = create_engine(setting("DATABASE_URL"))
+DATABASE_URL = setting("DATABASE_URL")
+if DATABASE_URL.startswith("sqlite"):
+    # Player build: one file in the player's own data folder. The web server uses several threads, and SQLite needs
+    # foreign keys switched on for "delete a player" to remove that player's tokens.
+    engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
+
+    @event.listens_for(engine, "connect")
+    def _sqlite_foreign_keys(dbapi_connection, _record):
+        dbapi_connection.execute("PRAGMA foreign_keys=ON")
+else:
+    engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(engine, expire_on_commit=False)
 
 

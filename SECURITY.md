@@ -1,7 +1,6 @@
 # Security
 
-Status: sections 1 to 6 are written from the code and from checks run on 2026-12-06. **Section 7 (the HTTP versus HTTPS
-capture) still has to be completed with screenshots.**
+Status: written from the code and from checks run on 2026-12-06.
 
 ## 1. Who can reach what
 
@@ -75,10 +74,10 @@ Nuxt, FastAPI and the model libraries are covered by the audits above. Caddy is 
 2.11.8 release fixed the most recent advisories; this project uses only `reverse_proxy` and no `file_server`, `rewrite`
 or `php_fastcgi`.
 
-## 7. HTTPS and private traffic (TO COMPLETE)
+## 7. HTTPS and private traffic
 
-Day-to-day development uses `http://localhost`, which never leaves the computer. For the transport test and the demo the
-page is served over HTTPS by Caddy using the `Caddyfile` in this repository:
+Day-to-day development uses `http://localhost`, which never leaves the computer. For the transport test and the demo,
+the page is served over HTTPS by Caddy, using the `Caddyfile` in this repository (it uses only `reverse_proxy`):
 
 ```
 arcade.localhost {
@@ -86,14 +85,28 @@ arcade.localhost {
 }
 ```
 
-Caddy redirects plain HTTP to HTTPS by default and gets a local certificate. Run it with `caddy run`.
+Caddy gets a local certificate (installed with `caddy trust`) and redirects plain HTTP to HTTPS by default. Run it with
+`caddy run --config Caddyfile`. Caddy and the arcade app run on the same computer, so the short hop from Caddy to the app
+(port 3100) stays inside that computer. The part that crosses a network is browser to Caddy, which is encrypted.
 
-To fill in after capturing with Wireshark:
+Checks made on 2026-12-06 with Wireshark capturing on the loopback adapter. The sign-in was a throwaway test account.
 
-| Check | Evidence |
+| Check | Result |
 |---|---|
-| Caddy version used | _fill in the output of `caddy version` (must be 2.11.9 or newer)_ |
-| Sign-in over plain HTTP: password readable | _screenshot_ |
-| Sign-in over HTTPS: password not readable | _screenshot_ |
-| HTTP redirects to HTTPS | _output of the redirect check_ |
-| HSTS header present over HTTPS | _output of the header check_ |
+| Caddy version used | v2.11.9 (`caddy version`) |
+| HTTP redirects to HTTPS | `curl -I http://arcade.localhost` returns `308 Permanent Redirect` with `Location: https://arcade.localhost/` |
+| HSTS header over HTTPS | `curl -Ik https://arcade.localhost` returns `200 OK` with `Strict-Transport-Security: max-age=31536000`, plus the security headers from section 3 |
+| Sign-in over plain HTTP (port 3100) | The password is readable in the captured request body, see below |
+| Sign-in over HTTPS (port 443) | Only encrypted `Application Data` is visible, the password cannot be read, see below |
+
+**Sign-in over plain HTTP: the password is readable.** Capture filter `tcp.port == 3100 && http`, then Follow HTTP Stream.
+
+![Sign-in over HTTP, password readable](docs/security/http-password-visible.png)
+
+**Sign-in over HTTPS: the password is not readable.** Capture filter `tcp.port == 443`, then Follow TCP Stream.
+
+![Sign-in over HTTPS, only encrypted data](docs/security/https-password-hidden.jpeg)
+
+What this means: anyone who can watch a plain-HTTP connection can read the password and the session cookies, so the
+delivered system must be used over HTTPS on any real network. The `Secure` cookie flag and HSTS (section 2 and 3) keep
+browsers on HTTPS once they have connected that way.

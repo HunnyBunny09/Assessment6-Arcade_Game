@@ -3,14 +3,22 @@ import time
 import uuid
 from datetime import datetime, timedelta, timezone
 
-import redis
 from fastapi import HTTPException
 
 import config
 from arcade import setting
 from logs import log_event
 
-client = redis.Redis.from_url(setting("REDIS_URL"), decode_responses=True)
+_redis_url = setting("REDIS_URL")
+if _redis_url.startswith("memory://"):
+    # Player build: one process, counters kept in memory (see memstore.py).
+    from memstore import MemoryRedis
+
+    client = MemoryRedis()
+else:
+    import redis
+
+    client = redis.Redis.from_url(_redis_url, decode_responses=True)
 
 
 def too_many(wait, message="Too many requests. Please wait a moment."):

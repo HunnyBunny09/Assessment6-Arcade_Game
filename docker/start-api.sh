@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 # Starts the three games and then the gateway, all on 127.0.0.1 (the same ports as start_dev.cmd).
 # If JWT_SECRET or INTERNAL_SECRET is empty, a fresh random one is made for this run, so no secret is stored in the image.
 set -e

@@ -7,6 +7,8 @@ from arcade import setting
 MAIL_HOST = setting("MAIL_HOST", "localhost")
 MAIL_PORT = int(setting("MAIL_PORT", "1025"))
 MAIL_FROM = setting("MAIL_FROM", "AI Arcade <no-reply@arcade.localhost>")
+MAIL_USER = setting("MAIL_USER", "-")  # "-" means no sign-in: the local test mailbox needs none
+MAIL_PASSWORD = setting("MAIL_PASSWORD", "-")
 RESET_PATH = "/reset-password"
 
 
@@ -26,4 +28,7 @@ def send_reset(email, token):
         "The link works once. If you did not ask for this, ignore this email."
     )
     with smtplib.SMTP(MAIL_HOST, MAIL_PORT, timeout=10) as smtp:
+        if MAIL_USER != "-" and MAIL_PASSWORD != "-":  # a real mail account (Player build): encrypt, then sign in
+            smtp.starttls()
+            smtp.login(MAIL_USER, MAIL_PASSWORD)
         smtp.send_message(message)
