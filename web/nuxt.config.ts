@@ -24,6 +24,9 @@ export default defineNuxtConfig({
       // 'off' for a build without email (Player build): the reset pages then say password reset is off.
       // NUXT_PUBLIC_PASSWORD_RESET overrides it.
       passwordReset: 'on',
+      // 'on' in the Player build (the launcher sets it): errors on the sign-in page also open a dialog box.
+      // NUXT_PUBLIC_ERROR_DIALOG overrides it.
+      errorDialog: 'off',
     },
   },
   app: {

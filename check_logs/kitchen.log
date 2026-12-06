@@ -1,0 +1,3 @@
+{"time": "2026-12-05T20:26:01.914Z", "service": "kitchen", "level": "INFO", "event": "service_started", "request_id": "startup", "player_id": null, "log_folder": "C:\\Users\\Hanis\\AppData\\Local\\Programs\\PlayHaven Arcade\\services\\kitchen\\logs", "keep_days": 7}
+{"time": "2026-12-05T20:32:04.256Z", "service": "kitchen", "level": "INFO", "event": "service_started", "request_id": "startup", "player_id": null, "log_folder": "C:\\Users\\Hanis\\AppData\\Local\\Programs\\PlayHaven Arcade\\services\\kitchen\\logs", "keep_days": 7}
+[Errno 10048] error while attempting to bind on address ('127.0.0.1', 8302): [winerror 10048] only one usage of each socket address (protocol/network address/port) is normally permitted

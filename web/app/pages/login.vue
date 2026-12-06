@@ -4,12 +4,14 @@ import { describeProblem } from '~/utils/problems'
 import { matchRule, meetsRules, passwordRules } from '~/utils/passwords'
 import { usernameOk, usernameRules } from '~/utils/username'
 import { retryText } from '~/utils/problems'
+import ErrorDialog from '~/components/ui/ErrorDialog.vue'
 definePageMeta({ layout: 'auth' })
 useHead({ title: 'Insert coin · PlayHaven Arcade' })
 
 const route = useRoute()
 const config = useRuntimeConfig()
 const resetOn = config.public.passwordReset !== 'off'
+const dialogOn = config.public.errorDialog === 'on'
 const { login, register } = useSession()
 
 type Mode = 'signin' | 'register' | 'forgot'
@@ -82,7 +84,8 @@ async function submit() {
     </div>
     <h2 v-else class="sub">Forgot your password?</h2>
 
-    <StatusBanner v-if="error" kind="error" :text="error" />
+    <StatusBanner v-if="error && !dialogOn" kind="error" :text="error" />
+    <ErrorDialog v-if="error && dialogOn" title="Could not sign in" :text="error" @close="error = ''" />
     <StatusBanner v-if="waitText" kind="error" :text="waitText" />
     <StatusBanner v-if="notice" kind="success" :text="notice" />
     <StatusBanner v-if="mode === 'forgot' && !resetOn" kind="info" text="Password reset is off in this build, because it has no email. Ask the person who runs the arcade." />

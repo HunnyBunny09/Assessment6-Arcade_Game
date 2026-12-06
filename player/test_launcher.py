@@ -33,6 +33,7 @@ def test_player_environment_uses_a_file_database_and_memory_counters(tmp_path):
     assert env["REDIS_URL"] == "memory://"
     assert env["LOG_TO_FILE"] == "0"
     assert env["NUXT_PUBLIC_PASSWORD_RESET"] == "off"
+    assert env["NUXT_PUBLIC_ERROR_DIALOG"] == "on"
     assert "MAIL_USER" not in env
     assert env["JWT_SECRET"] and env["INTERNAL_SECRET"] and env["JWT_SECRET"] != env["INTERNAL_SECRET"]
 
@@ -91,3 +92,33 @@ def test_key_test_refuses_plain_http_to_other_hosts():
 def test_key_test_says_so_when_the_provider_cannot_be_reached():
     ok, message = launcher.test_key("k", "http://127.0.0.1:9", timeout=2)
     assert ok is False and "reach" in message
+
+
+def test_ports_in_use_reports_a_busy_port():
+    import socket
+
+    holder = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    holder.bind(("127.0.0.1", launcher.WEB_PORT))
+    holder.listen(1)
+    try:
+        assert launcher.WEB_PORT in launcher.ports_in_use()
+    finally:
+        holder.close()
+    assert launcher.WEB_PORT not in launcher.ports_in_use()
+
+
+def test_pid_file_round_trip_and_bad_files_are_ignored(tmp_path):
+    launcher.write_pids([[123, "gateway"], [456, "node"]], tmp_path)
+    assert launcher.read_pids(tmp_path) == [[123, "gateway"], [456, "node"]]
+    launcher.pids_path(tmp_path).write_text("garbage", encoding="utf-8")
+    assert launcher.read_pids(tmp_path) == []
+    assert launcher.read_pids(tmp_path / "missing") == []
+
+
+def test_leftovers_are_stopped_only_when_the_program_name_matches(tmp_path):
+    launcher.write_pids([[1, "gateway"], [2, "mystery"], [3, "quiz"]], tmp_path)
+    names = {1: "gateway.exe", 2: "chrome.exe", 3: None}  # 2 is a reused id now belonging to another program, 3 is gone
+    killed = []
+    stopped = launcher.stop_leftovers(tmp_path, find=names.get, kill=killed.append)
+    assert stopped == killed == [1]
+    assert not launcher.pids_path(tmp_path).exists()

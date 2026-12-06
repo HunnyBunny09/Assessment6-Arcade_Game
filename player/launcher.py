@@ -124,6 +124,7 @@ def build_env(settings, folder=None):
         "LOG_TO_FILE": "0",  # the launcher writes each service's output to its own log file
         "NUXT_GATEWAY_URL": "http://127.0.0.1:8300",
         "NUXT_PUBLIC_PASSWORD_RESET": "on" if email_enabled(settings) else "off",
+        "NUXT_PUBLIC_ERROR_DIALOG": "on",  # Player build: show errors in a dialog box
         "HOST": "127.0.0.1",
         "PORT": str(WEB_PORT),
     }
@@ -155,6 +156,78 @@ def service_commands(root=None, dev=False):
     return commands
 
 
+def pids_path(folder=None):
+    return Path(folder or data_dir()) / "running.json"
+
+
+def write_pids(entries, folder=None):
+    """Remember which programs this launcher started, so the next start can clean up if this one was killed."""
+    path = pids_path(folder)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(entries), encoding="utf-8")
+
+
+def read_pids(folder=None):
+    try:
+        entries = json.loads(pids_path(folder).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    good = [e for e in entries if isinstance(e, list) and len(e) == 2 and isinstance(e[0], int) and isinstance(e[1], str)]
+    return good if isinstance(entries, list) else []
+
+
+def _running_program(pid):
+    """The program name of a running process id, or None if it is gone."""
+    try:
+        if sys.platform.startswith("win"):
+            out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/FO", "CSV", "/NH"], capture_output=True,
+                                 text=True, creationflags=subprocess.CREATE_NO_WINDOW).stdout.strip()
+            return out.split('","')[0].strip('"') if out and not out.startswith("INFO") else None
+        return Path(f"/proc/{pid}/comm").read_text().strip()
+    except (OSError, ValueError):
+        return None
+
+
+def _kill(pid):
+    if sys.platform.startswith("win"):
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)], capture_output=True,
+                       creationflags=subprocess.CREATE_NO_WINDOW)
+    else:
+        os.kill(pid, 15)
+
+
+def stop_leftovers(folder=None, find=_running_program, kill=_kill):
+    """Stop programs a previous launcher started and did not stop. A process is only stopped when its program name
+    still matches what we started, so a reused process id never hurts an unrelated program."""
+    stopped = []
+    for pid, name in read_pids(folder):
+        found = find(pid)
+        if found and found.lower().removesuffix(".exe")[:15] == name.lower().removesuffix(".exe")[:15]:
+            try:
+                kill(pid)
+                stopped.append(pid)
+            except OSError:
+                pass
+    try:
+        pids_path(folder).unlink()
+    except OSError:
+        pass
+    return stopped
+
+
+def ports_in_use():
+    """Which of the arcade's ports another program already holds (for example a Docker copy of the arcade)."""
+    import socket
+
+    busy = []
+    for port in [WEB_PORT] + [number for _, number in SERVICES]:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+            probe.settimeout(0.5)
+            if probe.connect_ex(("127.0.0.1", port)) == 0:
+                busy.append(port)
+    return busy
+
+
 # --- running everything ------------------------------------------------------------------------------------------
 class Arcade:
     def __init__(self, settings, folder=None, root=None, dev=False):
@@ -174,6 +247,8 @@ class Arcade:
             env_for = {**env, "SERVICE_NAME": name}
             self.processes.append((name, subprocess.Popen(
                 command, env=env_for, cwd=cwd, stdout=log, stderr=subprocess.STDOUT, creationflags=flags)))
+        write_pids([[process.pid, Path(command[0]).stem] for (_, process), (_, command)
+                    in zip(self.processes, service_commands(self.root, self.dev))], self.folder)
 
     def failed(self):
         return [name for name, process in self.processes if process.poll() is not None]
@@ -203,6 +278,10 @@ class Arcade:
             except subprocess.TimeoutExpired:
                 process.kill()
         self.processes = []
+        try:
+            pids_path(self.folder).unlink()
+        except OSError:
+            pass
 
 
 # --- windows -----------------------------------------------------------------------------------------------------
@@ -287,6 +366,15 @@ def run_window(arcade):
     ttk.Button(frame, text="Quit", command=root.destroy).grid(row=1, column=1, padx=4)
 
     def boot():
+        stop_leftovers(arcade.folder)  # a previous run that was closed the hard way may still hold the ports
+        time.sleep(1)
+        busy = ports_in_use()
+        if busy:
+            ports = ", ".join(str(port) for port in busy)
+            root.after(0, lambda: message.set(
+                f"Port {ports} is already in use, so the arcade cannot start. Another copy may be running "
+                "(for example the Docker version, or another PlayHaven window). Close it and start this again."))
+            return
         arcade.start()
         ready = arcade.wait_until_ready()
         def done():
