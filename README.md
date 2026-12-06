@@ -31,7 +31,16 @@ and pick a game. By default the games use a free practice model, so the answers 
 
 ### Player installers (Windows and Linux)
 
-Not released yet. Until they are, the Docker command above is the way to play. Developers: see `DEVELOPING.md`.
+No Python, Node or Docker is needed. Download from the repository's **Releases** page (right side of the GitHub page):
+
+- **Windows:** `PlayHavenArcade-Setup-<version>-windows.exe`. Run it, then open **PlayHaven Arcade** from the Start menu.
+- **Linux (Ubuntu/Debian):** `playhaven-arcade_<version>_amd64.deb`. Install with `sudo apt install ./playhaven-arcade_<version>_amd64.deb`.
+
+On first run a window asks for your model key. Press **Test key** to check it, then **Save**. The arcade opens at http://localhost:3100.
+Your key and data stay on your computer (`%APPDATA%\PlayHavenArcade` on Windows, `~/.local/share/playhaven-arcade` on Linux).
+Errors such as a wrong password appear in a popup box. Logs are in the same folder, under `logs`.
+
+If the Docker command above is easier for you, it still works. Developers: see `DEVELOPING.md`.
 
 ## Troubleshooting
 
